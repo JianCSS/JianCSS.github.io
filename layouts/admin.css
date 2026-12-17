@@ -1,4 +1,4 @@
-/* 后台页面布局组件（与 sidebar 配套） */
+/* 后台页面布局（与 sidebar 组件配套） */
 body {
   margin: 0;
   background: var(--background);
@@ -60,9 +60,3 @@ body.sidebar-mobile.sidebar-mobile-open .main-content { margin-left: 60px; }
   .main-header { padding: 0 16px; }
   .main-content { padding: 89px 16px 16px; }
 }
-
-/* 通用小工具 */
-.flex-wrap { flex-wrap: wrap; }
-.fw-bold { font-weight: bold; }
-.trend-text { font-size: 12px; }
-.rank-num { color: var(--orange); font-weight: bold; }

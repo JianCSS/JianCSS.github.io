@@ -5,9 +5,7 @@
 @import url('./base/animations.css');
 
 /* 组件样式 */
-@import url('./components/navigation.css');
 @import url('./components/sidebar.css');
-@import url('./components/admin-layout.css');
 @import url('./components/theme-panel.css');
 @import url('./components/stat-card.css');
 @import url('./components/timeline.css');
@@ -34,11 +32,11 @@
 @import url('./components/skeleton.css');
 @import url('./components/toast.css');
 @import url('./components/bubble.css');
-@import url('./components/misc.css');
 @import url('./components/theme.css');
 
 /* 工具类 */
 @import url('./utilities/color.css');
+@import url('./utilities/helpers.css');
 
 /* 布局样式 */
 @import url('./layouts.css');

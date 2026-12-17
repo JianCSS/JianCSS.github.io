@@ -3308,3 +3308,72 @@ try{document.documentElement.classList.add('js');}catch(_){ }
       window.Jian.Dropdown = Object.assign(window.Jian.Dropdown || {}, { reposition, repositionAll });
     })();
 })();
+
+/* Optional hover prefetch for PJAX/navigation */
+(function(){
+  var J = window.Jian = window.Jian || {};
+  if (J.prefetch && J.prefetch.__installed) return;
+  var seen = Object.create(null);
+  function canPrefetch(url){
+    try {
+      if (!url) return false;
+      if (navigator.connection && (navigator.connection.saveData || /2g/.test(String(navigator.connection.effectiveType||'')))) return false;
+      var u = new URL(url, location.origin);
+      if (u.origin !== location.origin) return false;
+      if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+      if (u.pathname === location.pathname && u.search === location.search) return false;
+      if (u.hash && u.pathname === location.pathname && u.search === location.search) return false;
+      return u;
+    } catch(e) { return false; }
+  }
+  function run(url){
+    var u = canPrefetch(url); if (!u) return;
+    var key = u.pathname + u.search;
+    if (seen[key]) return; seen[key] = 1;
+    var l = document.createElement('link');
+    l.rel = 'prefetch'; l.as = 'document'; l.href = key;
+    l.onerror = function(){}; (document.head||document.documentElement).appendChild(l);
+  }
+  function bind(opts){
+    opts = opts || {};
+    if (bind.__bound) return bind.__bound;
+    var delay = typeof opts.delay === 'number' ? opts.delay : 65;
+    var timer = null, last = null;
+    function schedule(a){ clearTimeout(timer); last = a; timer = setTimeout(function(){ if(last) run(last.href || last.getAttribute('href')); }, delay); }
+    function onOver(e){ var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if(!a) return; if (a.target && a.target !== '_self') return; if (a.hasAttribute('download')) return; schedule(a); }
+    function onDown(e){ var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if(!a) return; run(a.href); }
+    function onTouch(e){ var a = e.target && e.target.closest ? e.target.closest('a[href]') : null; if(!a) return; run(a.href); }
+    document.addEventListener('mouseover', onOver, {passive:true});
+    document.addEventListener('mousedown', onDown, {passive:true});
+    document.addEventListener('touchstart', onTouch, {passive:true});
+    bind.__bound = {off:function(){ document.removeEventListener('mouseover', onOver); document.removeEventListener('mousedown', onDown); document.removeEventListener('touchstart', onTouch); bind.__bound=null; }};
+    return bind.__bound;
+  }
+  J.prefetch = run; J.prefetch.bind = bind; J.prefetch.__installed = true;
+})();
+
+/* Optional sidebar a11y sync */
+(function(){
+  var J = window.Jian = window.Jian || {};
+  if (J.__sidebarA11yInstalled) return; J.__sidebarA11yInstalled = true;
+  function isMobile(){ return window.innerWidth <= 1024; }
+  function sync(){
+    var toggle = document.getElementById('sidebar-toggle');
+    var sidebar = document.getElementById('site-sidebar') || document.querySelector('.sidebar');
+    if(!toggle || !sidebar) return;
+    var mobile = isMobile();
+    var mobileOpen = document.body.classList.contains('sidebar-mobile-open');
+    var collapsed = document.body.classList.contains('sidebar-collapsed');
+    var expanded = mobile ? mobileOpen : !collapsed;
+    toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    if (!toggle.getAttribute('aria-label')) toggle.setAttribute('aria-label', expanded ? '收起侧栏' : '展开侧栏');
+    toggle.setAttribute('aria-controls', sidebar.id || 'site-sidebar');
+    if (!sidebar.id) sidebar.id = 'site-sidebar';
+    sidebar.setAttribute('aria-hidden', (mobile && !mobileOpen) ? 'true' : 'false');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync); else sync();
+  document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('#sidebar-toggle,#sidebar-close,.sidebar-backdrop')) setTimeout(sync,0); }, true);
+  document.addEventListener('keydown', function(e){ if ((e.key==='Escape'||e.key==='Esc') && document.body.classList.contains('sidebar-mobile-open')) { document.body.classList.remove('sidebar-mobile-open'); document.body.classList.add('sidebar-collapsed'); setTimeout(sync,0); } });
+  try { new MutationObserver(sync).observe(document.body, {attributes:true, attributeFilter:['class']}); } catch(e) {}
+  window.addEventListener('resize', sync);
+})();

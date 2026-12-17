@@ -111,4 +111,4 @@ dialog.dialog-docked-right {
 .dialog-page.active { display: block; }
 .dialog-steps { display: flex; gap: 8px; padding: 8px 12px; border-bottom: var(--border); }
 .dialog-step { font-size: 12px; color: var(--gray); padding: 4px 8px; border-radius: 999px; background: var(--bg-secondary); }
-.dialog-step.active { color: #fff; background: var(--primary); }
+.dialog-step.active { color: var(--theme-text, #fff); background: var(--theme-color); }

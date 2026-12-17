@@ -52,9 +52,9 @@
 .theme-mode-btn .bi { font-size: 18px; line-height: 1; color: inherit; }
 .theme-mode-btn:hover { background: var(--bg-secondary); }
 .theme-mode-btn.active {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 8%, var(--background));
+  border-color: var(--theme-color);
+  color: var(--theme-color);
+  background: color-mix(in srgb, var(--theme-color) 8%, var(--background));
 }
 
 /* 主题色：头部面板内排成几排 */
@@ -75,7 +75,7 @@
 }
 .theme-panel .theme-color-option:hover { transform: scale(1.08); }
 .theme-panel .theme-color-option.active {
-  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--text);
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--theme-color, var(--blue));
   outline: none;
 }
 

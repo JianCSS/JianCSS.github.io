@@ -102,7 +102,7 @@
 }
 
 .theme-color-option.active {
-    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--text);
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--theme-color, var(--blue));
   outline: none;
 }
 
@@ -159,4 +159,9 @@
 /* 选中状态边框 */
 .selected-border {
     border: 3px solid var(--theme-color);
+}
+
+/* vditor 暗色模式（原 misc） */
+.dark .vditor-reset {
+  color: #fff;
 }

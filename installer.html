@@ -87,9 +87,7 @@
       { group: 'Base 基础', name: 'reset 重置', path: './base/reset.css', recommended: true },
       { group: 'Base 基础', name: 'animations 动画', path: './base/animations.css', recommended: false },
 
-      { group: 'Components 组件', name: 'navigation 导航', path: './components/navigation.css', recommended: false },
-      { group: 'Components 组件', name: 'sidebar 侧栏', path: './components/sidebar.css', recommended: false },
-      { group: 'Components 组件', name: 'admin-layout 后台布局', path: './components/admin-layout.css', recommended: false },
+      { group: 'Components 组件', name: 'sidebar 侧栏/后台布局', path: './components/sidebar.css', recommended: false },
       { group: 'Components 组件', name: 'theme-panel 主题面板', path: './components/theme-panel.css', recommended: false },
       { group: 'Components 组件', name: 'stat-card 统计卡片', path: './components/stat-card.css', recommended: false },
       { group: 'Components 组件', name: 'timeline 时间线', path: './components/timeline.css', recommended: false },
@@ -116,11 +114,12 @@
       { group: 'Components 组件', name: 'skeleton 骨架屏', path: './components/skeleton.css', recommended: false },
       { group: 'Components 组件', name: 'toast 消息', path: './components/toast.css', recommended: true },
       { group: 'Components 组件', name: 'bubble 气泡', path: './components/bubble.css', recommended: false },
-      { group: 'Components 组件', name: 'misc 杂项', path: './components/misc.css', recommended: false },
       { group: 'Components 组件', name: 'theme 主题工具', path: './components/theme.css', recommended: true },
 
       { group: 'Utilities / Layout', name: 'color 工具色', path: './utilities/color.css', recommended: true },
-      { group: 'Utilities / Layout', name: 'layouts 布局', path: './layouts.css', recommended: true }
+      { group: 'Utilities / Layout', name: 'helpers 辅助工具类', path: './utilities/helpers.css', recommended: false },
+      { group: 'Utilities / Layout', name: 'layouts 布局', path: './layouts.css', recommended: true },
+      { group: 'Utilities / Layout', name: 'admin 后台页面布局', path: './layouts/admin.css', recommended: false }
     ];
 
     function render() {
@@ -231,12 +230,38 @@
       if (!selected.length) { Jian.Toast && Jian.Toast('请先选择模块', 'warning'); return; }
       try {
         let out = '/* JianCSS v2 - custom bundle */\n\n';
-        for (const p of selected) {
-          const res = await fetch(p.replace('./', './'));
+        const seen = new Set();
+        async function addPath(p) {
+          if (seen.has(p)) return;
+          seen.add(p);
+          const res = await fetch(p);
           if (!res.ok) throw new Error('无法读取 ' + p);
           const text = await res.text();
-          out += `/* ${p} */\n` + text.trim() + '\n\n';
+          const importRe = /@import\s+url\(['"]?([^'")]+)['"]?\)\s*;?/g;
+          let m;
+          const parts = [];
+          let last = 0;
+          while ((m = importRe.exec(text)) !== null) {
+            const before = text.slice(last, m.index).trim();
+            if (before) parts.push({type:'text', value: before});
+            // resolve relative to p
+            const base = p.slice(0, p.lastIndexOf('/') + 1);
+            let resolved = m[1];
+            if (resolved.startsWith('./')) resolved = base + resolved.slice(2);
+            else if (resolved.startsWith('../')) resolved = base + resolved;
+            else if (!resolved.startsWith('http') && !resolved.startsWith('/')) resolved = base + resolved;
+            parts.push({type:'import', value: resolved});
+            last = m.index + m[0].length;
+          }
+          const tail = text.slice(last).trim();
+          if (tail) parts.push({type:'text', value: tail});
+          out += `/* ${p} */\n`;
+          for (const part of parts) {
+            if (part.type === 'import') await addPath(part.value);
+            else out += part.value + '\n\n';
+          }
         }
+        for (const p of selected) await addPath(p);
         download('jian.bundle.css', out);
         Jian.Toast && Jian.Toast('已下载打包单文件', 'success');
       } catch (e) {

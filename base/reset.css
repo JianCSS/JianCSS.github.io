@@ -27,7 +27,7 @@ p {
 
 a {
     text-decoration: none;
-    color: var(--blue)
+    color: var(--theme-color, var(--blue));
 }
 
 /* 按钮内所有子内容跟随按钮颜色 */

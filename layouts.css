@@ -7,6 +7,8 @@
 @import url('./layouts/overflow.css');
 @import url('./layouts/text-align.css');
 
+@import url('./layouts/admin.css');
+
 /* 响应式断点 */
 @import url('./layouts/responsive/xs.css');
 @import url('./layouts/responsive/sm.css');

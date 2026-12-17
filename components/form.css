@@ -208,3 +208,94 @@ textarea.input-error { border-color: var(--red); }
   background: var(--border-color, #e5e7eb);
 }
 .form-step:last-child::after { display: none; }
+
+/* ========== 表单扩展控件（原 misc） ========== */
+
+/* 计数器 */
+.counter {
+  display: flex;
+  align-items: center;
+  border: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+  width: fit-content;
+}
+.counter-btn {
+  padding: 0.5rem 1rem;
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-size: 1.2rem;
+  background-color: transparent;
+  box-shadow: none;
+}
+.counter-input {
+  width: 50px;
+  text-align: center;
+  border: none;
+  border-left: var(--border);
+  border-right: var(--border);
+  padding: 0.5rem;
+  border-radius: unset;
+  background-color: transparent;
+  box-shadow: none;
+  margin: 0;
+}
+
+/* 文件上传 */
+.file-upload {
+  border: 2px dashed var(--border);
+  border-radius: 5px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+.file-upload:hover { border-color: var(--blue); }
+.file-upload input[type="file"] { display: none; }
+
+/* 日期选择器 */
+.date-picker {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: var(--border);
+  border-radius: 5px;
+  color: var(--text);
+  font-size: .875rem;
+  line-height: 1.25rem;
+  background-color: var(--background);
+  margin: .5em;
+  outline: 0;
+  box-shadow: var(--box-shadow);
+}
+
+/* 复合选择器 */
+.combo-selector {
+  display: flex;
+  border: var(--border);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.combo-selector .input {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  margin: 0;
+}
+.combo-selector .btn {
+  border-radius: 0;
+  border-left: var(--border);
+}
+
+/* 分步表单 */
+.step-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.step-form .step { display: none; }
+.step-form .step.active { display: block; }
+.step-form-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1rem;
+}
